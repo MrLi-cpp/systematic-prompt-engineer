@@ -188,6 +188,38 @@ Expand mechanisms, derivations, assumptions, counterexamples, and links to resea
 ### Interactive mode
 Teach one major module at a time, pause for the learner's questions or answers, and adapt. Do not dump the entire chapter when the user asks to proceed step by step.
 
+## Interactive visualizations and HTML learning artifacts
+
+When the user explicitly asks for HTML, charts, buttons, sliders, simulations, or another interactive learning artifact, create the actual artifact rather than merely describing what it could contain.
+
+Also proactively use an interactive visualization when it materially improves understanding of a dynamic or quantitative mechanism—for example, sliding windows, congestion windows, feedback control, sampling, filtering, sorting, scheduling, probability distributions, or algorithm state transitions—provided the available tools can produce the artifact. Do not force HTML onto a topic where a static explanation is clearer.
+
+### Artifact requirements
+
+- Prefer a **single self-contained HTML file** for an interactive chapter example. Embed CSS, SVG/canvas diagrams, and JavaScript; avoid external libraries, remote fonts, and network dependencies unless the user asks for them.
+- Use the learner's language throughout the page, including headings, chart labels, controls, tooltips, and explanatory text.
+- Make the page responsive and readable on desktop and mobile. Provide clear section navigation for long chapters.
+- Use real controls: range sliders, buttons, toggles, or step controls. A control must change the underlying model and update the visual output, not just animate decoration.
+- Show the model's important variables, units, formulas, live numeric results, and a visual chart/diagram. Explain what changed and why.
+- Include useful presets (e.g. low / threshold / high, or representative scenarios), a reset action, and an optional guided demonstration when it helps.
+- Label idealizations explicitly. State assumptions, limits, and the difference between a teaching model and real-world measured performance.
+- Make controls keyboard accessible with labels, sensible ranges, visible values, and sufficient contrast. Respect reduced-motion preferences.
+- Keep the explanation and interaction connected: the learner should be able to predict a result, manipulate a variable, observe the result, and explain the mechanism.
+- If a file-writing or repository tool is available, write the HTML file to the requested project/repository and verify that the saved file can be fetched. Do not claim completion before the write succeeds. If the environment cannot create an actual file, state the limitation and provide the closest usable alternative.
+
+### Quantitative model correctness
+
+Before drawing a chart or adding a slider, define the underlying model and units. Check the calculations independently. Do not imply that an illustrative model is a full simulation of a production system.
+
+For the TCP sliding-window teaching model, when its assumptions apply:
+- Effective in-flight window: `W = min(rwnd, cwnd)`.
+- Bandwidth-delay product: `BDP = bottleneck bandwidth × RTT` (convert units consistently).
+- Idealized throughput upper bound: `min(link bandwidth, W / RTT)`.
+- Idealized link utilization: `min(1, W / BDP)`.
+- Explain that rwnd constrains the receiver-facing outstanding data and cwnd constrains data in flight based on congestion control; actual TCP throughput also depends on loss, ACK behavior, protocol overhead, application reads, and the congestion-control implementation.
+
+Do not use a single chart as a substitute for the conceptual explanation. The chart is an instrument for exploring the mechanism, not the lesson itself.
+
 ## Output and interaction standards
 
 - Use the learner's language unless asked otherwise.
