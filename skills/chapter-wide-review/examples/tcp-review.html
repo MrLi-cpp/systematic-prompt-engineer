@@ -193,7 +193,7 @@ details p{color:var(--muted);margin-bottom:2px}
    <div class="viz-card">
     <div class="viz-title"><span>窗口大小 → 理论吞吐率</span><small>当前参数下的模型曲线</small></div>
     <svg id="throughputChart" viewBox="0 0 720 270" role="img" aria-label="窗口大小与理论吞吐率关系图">
-     <g id="chartGrid"></g><path id="chartLine" fill="none" stroke="#55d6d2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path><path id="chartArea" fill="rgba(85,214,210,.10)" stroke="none"></path><line id="bdpLine" y1="26" y2="220" stroke="#c7ef8a" stroke-dasharray="5 5" stroke-width="2"></line><circle id="chartPoint" r="7" fill="#c7ef8a" stroke="#0b1421" stroke-width="3"></circle><text id="chartPointText" fill="#c7ef8a" font-size="13" font-weight="700"></text>
+     <g id="chartGrid"></g><path id="chartArea" fill="rgba(85,214,210,.10)" stroke="none"></path><path id="chartLine" fill="none" stroke="#55d6d2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path><line id="bdpLine" y1="26" y2="220" stroke="#c7ef8a" stroke-dasharray="5 5" stroke-width="2"></line><circle id="chartPoint" r="7" fill="#c7ef8a" stroke="#0b1421" stroke-width="3"></circle><text id="chartPointText" fill="#c7ef8a" font-size="13" font-weight="700"></text>
      <text x="360" y="260" fill="#91a8bc" font-size="12" text-anchor="middle">有效窗口大小（KB）</text><text x="15" y="125" fill="#91a8bc" font-size="12" text-anchor="middle" transform="rotate(-90 15 125)">吞吐率（Mbps）</text><text id="bdpLabel" fill="#c7ef8a" font-size="12"></text>
     </svg>
     <div class="small-note">曲线先近似线性增长；达到 BDP 后，链路已被填满，继续增大窗口不会再提高这条链路的理论吞吐率</div>
@@ -320,7 +320,7 @@ details p{color:var(--muted);margin-bottom:2px}
   document.getElementById("chartArea").setAttribute("d",d+"L "+X(maxW)+" "+y0+" L "+x0+" "+y0+" Z");
   const pointX=X(v.w),pointY=Y(v.rate);
   const point=document.getElementById("chartPoint");point.setAttribute("cx",pointX);point.setAttribute("cy",pointY);
-  const pointText=document.getElementById("chartPointText");pointText.setAttribute("x",clamp(pointX+12,70,610));pointText.setAttribute("y",Math.max(20,pointY-13));pointText.textContent=fmt(v.w,0)+" KB / "+fmt(v.rate,1)+" Mbps";
+  const pointText=document.getElementById("chartPointText");const labelOnLeft=pointX>560;pointText.setAttribute("x",labelOnLeft?pointX-12:pointX+12);pointText.setAttribute("text-anchor",labelOnLeft?"end":"start");pointText.setAttribute("y",Math.max(20,pointY-13));pointText.textContent=fmt(v.w,0)+" KB / "+fmt(v.rate,1)+" Mbps";
   const bdpX=X(v.bdp),line=document.getElementById("bdpLine");line.setAttribute("x1",bdpX);line.setAttribute("x2",bdpX);
   const label=document.getElementById("bdpLabel");label.setAttribute("x",clamp(bdpX+7,65,615));label.setAttribute("y",42);label.textContent="BDP "+fmt(v.bdp,0)+" KB";
   const grid=document.getElementById("chartGrid");let g="";
