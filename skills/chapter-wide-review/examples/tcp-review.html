@@ -38,7 +38,7 @@ h2{font-size:clamp(27px,4vw,40px);line-height:1.2;margin:9px 0 12px;letter-spaci
 .num{font-size:12px;color:var(--cyan);font-weight:800;letter-spacing:.12em}
 .pill{display:inline-block;font-size:12px;padding:4px 9px;border-radius:999px;background:rgba(85,214,210,.12);color:var(--cyan);border:1px solid rgba(85,214,210,.24)}
 .callout{border-left:3px solid var(--lime);background:rgba(199,239,138,.08);padding:15px 18px;border-radius:0 14px 14px 0;color:#dcebc9;margin:18px 0}
-.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:center;margin:22px 0}
+.flow{display:flex;gap:10px;align-items:center;margin:22px 0}.flow .node{flex:1}
 .flow .node{background:var(--panel2);border:1px solid var(--line);padding:16px 10px;border-radius:15px;text-align:center}
 .flow .node b{display:block}
 .flow .node small{color:var(--muted)}
@@ -105,7 +105,7 @@ details p{color:var(--muted);margin-bottom:2px}
 .footer{padding:30px 0 55px;border-top:1px solid var(--line);color:#8299ad;font-size:12px}
 .small-note{font-size:12px;color:var(--muted)}
 @media(max-width:800px){.grid.three,.map{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-viz,.handshake{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.explain-grid{grid-template-columns:1fr}}
-@media(max-width:560px){.wrap{width:min(100% - 24px,1120px)}.hero{padding:48px 0 32px}.grid.two,.grid.three,.map,.controls{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg)}section{padding:38px 0}.metric strong{font-size:23px}.event{grid-template-columns:1fr;gap:2px}.event time{padding-top:0}}
+@media(max-width:560px){.wrap{width:min(100% - 24px,1120px)}.flow{flex-direction:column}.flow .node{width:100%}.hero{padding:48px 0 32px}.grid.two,.grid.three,.map,.controls{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg)}section{padding:38px 0}.metric strong{font-size:23px}.event{grid-template-columns:1fr;gap:2px}.event time{padding-top:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -129,6 +129,7 @@ details p{color:var(--muted);margin-bottom:2px}
   <div class="node"><b>应用层</b><small>浏览器、文件传输等</small></div><div class="arrow">→</div>
   <div class="node"><b>TCP</b><small>可靠、有序、面向连接</small></div><div class="arrow">→</div>
   <div class="node"><b>IP</b><small>尽力而为的数据报</small></div><div class="arrow">→</div>
+  <div class="node"><b>链路层</b><small>以太网 / Wi-Fi 帧</small></div>
  </div>
  <div class="grid three">
   <article class="card"><span class="num">核心问题 A</span><h3>数据怎么可靠到达？</h3><p>用序号、确认应答、校验和、超时重传等机制，发现丢失、重复和损坏，并在需要时重传</p></article>
