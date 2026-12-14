@@ -224,7 +224,7 @@ MIT
 - [Skill 使用说明](skills/chapter-wide-review/README.md)
 - [复习框架参考](skills/chapter-wide-review/references/review-framework.md)
 - [考前速成模式](skills/chapter-wide-review/references/exam-eve-mode.md)
-- [TCP 完整示例](skills/chapter-wide-review/examples/tcp-review.md)
+- [TCP 中文交互式 HTML 示例](skills/chapter-wide-review/examples/tcp-review.html)
 
 
 ### 交互式示例：TCP 滑动窗口实验室
