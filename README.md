@@ -216,7 +216,7 @@ MIT
 
 完整示例覆盖 TCP 的章节地图、三次握手、序号与 ACK、可靠传输、流量控制、拥塞控制、连接释放、TCP/UDP 对比和自测题：
 
-**[查看 TCP 全景复习示例](skills/chapter-wide-review/examples/tcp-review.md)**
+**[打开 TCP 中文交互式 HTML 示例](skills/chapter-wide-review/examples/tcp-review.html)**
 
 ### 文件入口
 
@@ -225,3 +225,15 @@ MIT
 - [复习框架参考](skills/chapter-wide-review/references/review-framework.md)
 - [考前速成模式](skills/chapter-wide-review/references/exam-eve-mode.md)
 - [TCP 完整示例](skills/chapter-wide-review/examples/tcp-review.md)
+
+
+### 交互式示例：TCP 滑动窗口实验室
+
+TCP 示例已升级为中文单文件 HTML。除了章节知识地图、三次握手、可靠传输、流量控制、拥塞控制和 TCP/UDP 对比，还包含可交互的滑动窗口实验：
+
+- 拖动接收窗口 `rwnd`、拥塞窗口 `cwnd`、RTT 和链路带宽；
+- 实时计算有效窗口、带宽时延积（BDP）、理论吞吐率和理想链路利用率；
+- 用曲线展示窗口增长到 BDP 后吞吐率逐渐饱和；
+- 用数据管道示意在途数据占比，并提供场景预设、自动演示和重置按钮。
+
+**[打开 TCP 中文交互式 HTML 示例](skills/chapter-wide-review/examples/tcp-review.html)**
