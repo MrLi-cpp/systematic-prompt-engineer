@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101c2c">
+<title>TCP 全景复习｜从可靠传输到滑动窗口实验室</title>
+<style>
+:root{--bg:#0b1421;--panel:#111f30;--panel2:#17283b;--line:#294158;--text:#edf4fa;--muted:#a8bacb;--cyan:#55d6d2;--blue:#77aaff;--lime:#c7ef8a;--orange:#ffbf75;--red:#ff8585;--radius:22px;--shadow:0 18px 60px rgba(0,0,0,.22)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(85,214,210,.13),transparent 65%),radial-gradient(700px 450px at -10% 20%,rgba(119,170,255,.12),transparent 65%),var(--bg);color:var(--text);font:16px/1.72 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--cyan)}
+.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+.hero{padding:72px 0 42px}
+.eyebrow{display:inline-flex;gap:9px;align-items:center;color:var(--cyan);font-size:13px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 18px var(--lime)}
+h1{font-size:clamp(36px,6vw,68px);line-height:1.12;letter-spacing:-.045em;margin:20px 0 18px;max-width:900px}
+h1 span{color:var(--cyan)}
+.lead{max-width:760px;color:var(--muted);font-size:18px}
+.hero-tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.tag{border:1px solid var(--line);background:rgba(17,31,48,.7);padding:7px 12px;border-radius:999px;color:#c9d8e5;font-size:13px}
+nav{position:sticky;top:0;z-index:10;background:rgba(11,20,33,.82);backdrop-filter:blur(16px);border-block:1px solid rgba(67,95,120,.35)}
+.nav-inner{display:flex;gap:8px;overflow:auto;padding:10px 0;scrollbar-width:thin}
+nav a{white-space:nowrap;text-decoration:none;color:#b8c8d7;font-size:13px;padding:7px 12px;border-radius:999px}
+nav a:hover{background:var(--panel2);color:white}
+section{padding:52px 0;scroll-margin-top:70px}
+.section-kicker{color:var(--cyan);font-size:12px;letter-spacing:.14em;font-weight:800}
+h2{font-size:clamp(27px,4vw,40px);line-height:1.2;margin:9px 0 12px;letter-spacing:-.025em}
+.section-intro{color:var(--muted);max-width:800px;margin:0 0 28px}
+.grid{display:grid;gap:16px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:linear-gradient(145deg,rgba(23,40,59,.96),rgba(15,29,45,.96));border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 8px;font-size:19px}
+.card p{margin:7px 0;color:var(--muted)}
+.card strong{color:var(--text)}
+.num{font-size:12px;color:var(--cyan);font-weight:800;letter-spacing:.12em}
+.pill{display:inline-block;font-size:12px;padding:4px 9px;border-radius:999px;background:rgba(85,214,210,.12);color:var(--cyan);border:1px solid rgba(85,214,210,.24)}
+.callout{border-left:3px solid var(--lime);background:rgba(199,239,138,.08);padding:15px 18px;border-radius:0 14px 14px 0;color:#dcebc9;margin:18px 0}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:center;margin:22px 0}
+.flow .node{background:var(--panel2);border:1px solid var(--line);padding:16px 10px;border-radius:15px;text-align:center}
+.flow .node b{display:block}
+.flow .node small{color:var(--muted)}
+.flow .arrow{text-align:center;color:var(--cyan);font-size:22px}
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.map-item{padding:17px;border:1px solid var(--line);border-radius:16px;background:rgba(17,31,48,.75)}
+.map-item b{display:block;margin-bottom:5px}
+.map-item span{font-size:13px;color:var(--muted)}
+.handshake{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+.handshake svg{width:100%;height:auto;background:rgba(8,17,28,.45);border:1px solid var(--line);border-radius:18px;padding:12px}
+.handshake-copy ol{padding-left:22px;color:var(--muted)}
+.handshake-copy li{margin:9px 0}
+.formula{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#091321;border:1px solid #294158;color:#d8f4ef;padding:13px 16px;border-radius:12px;overflow:auto}
+.lab{background:linear-gradient(150deg,#14283a,#101c2b 75%);border:1px solid #35536c;border-radius:28px;padding:clamp(18px,3vw,30px);box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.lab-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.lab-head p{color:var(--muted);max-width:660px;margin:7px 0 0}
+.lab-badge{background:rgba(199,239,138,.12);border:1px solid rgba(199,239,138,.35);color:var(--lime);padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0}
+.control{background:rgba(7,17,29,.48);border:1px solid #2a4359;border-radius:17px;padding:16px}
+.control-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
+.control label{font-weight:750}
+.value{font-variant-numeric:tabular-nums;color:var(--cyan);font-weight:800}
+input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+.range-meta{display:flex;justify-content:space-between;color:#8299ad;font-size:11px;margin-top:2px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid #3c5a73;background:#1b3045;color:#dce8f2;padding:9px 13px;border-radius:11px;font-size:13px;transition:.18s}
+.btn:hover{transform:translateY(-1px);border-color:var(--cyan);color:white}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#082027;font-weight:850}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.metric{padding:16px;border:1px solid #2a4359;background:rgba(7,17,29,.55);border-radius:16px;min-width:0}
+.metric span{display:block;color:var(--muted);font-size:12px}
+.metric strong{display:block;font-size:clamp(21px,3vw,30px);line-height:1.2;margin-top:7px;font-variant-numeric:tabular-nums}
+.metric small{color:#8299ad;font-size:11px}
+.metric.highlight strong{color:var(--lime)}
+.lab-viz{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-top:16px}
+.viz-card{background:rgba(7,17,29,.52);border:1px solid #2a4359;border-radius:18px;padding:17px;min-width:0}
+.viz-title{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:750;margin-bottom:10px}
+.viz-title small{color:var(--muted);font-weight:500}
+#throughputChart{width:100%;height:auto;display:block;overflow:visible}
+.pipe{display:flex;gap:5px;align-items:stretch;height:45px;margin:18px 0 10px}
+.pipe span{flex:1;border-radius:6px;background:#263c50;border:1px solid #38536b;transition:background .2s,border-color .2s}
+.pipe span.filled{background:linear-gradient(180deg,#6ce0d2,#319b9d);border-color:#75e9df;box-shadow:0 0 12px rgba(85,214,210,.18)}
+.pipe-labels{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.bottleneck{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,191,117,.09);border:1px solid rgba(255,191,117,.25);color:#f7d3a8;font-size:13px}
+.lab-note{font-size:12px;color:#8fa5b8;margin:17px 0 0;line-height:1.7}
+.explain-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.explain{border:1px solid var(--line);border-radius:15px;padding:15px;background:rgba(7,17,29,.32)}
+.explain b{display:block;margin-bottom:5px}
+.explain p{margin:0;color:var(--muted);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:18px 0;overflow:hidden;border-radius:14px}
+th,td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:#1a3045;color:#e8f2fa}
+td{background:rgba(17,31,48,.68);color:var(--muted)}
+td:first-child{color:var(--text);font-weight:700}
+.timeline{display:grid;gap:10px;margin-top:16px}
+.event{display:grid;grid-template-columns:105px 1fr;gap:12px;align-items:start}
+.event time{color:var(--cyan);font-weight:800;font-size:13px;padding-top:10px}
+.event div{border:1px solid var(--line);background:rgba(17,31,48,.68);border-radius:13px;padding:11px 14px;color:var(--muted)}
+.event b{color:var(--text)}
+details{border:1px solid var(--line);background:rgba(17,31,48,.7);border-radius:14px;padding:14px 17px;margin:10px 0}
+summary{cursor:pointer;font-weight:750}
+details p{color:var(--muted);margin-bottom:2px}
+.footer{padding:30px 0 55px;border-top:1px solid var(--line);color:#8299ad;font-size:12px}
+.small-note{font-size:12px;color:var(--muted)}
+@media(max-width:800px){.grid.three,.map{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-viz,.handshake{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.explain-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.wrap{width:min(100% - 24px,1120px)}.hero{padding:48px 0 32px}.grid.two,.grid.three,.map,.controls{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg)}section{padding:38px 0}.metric strong{font-size:23px}.event{grid-template-columns:1fr;gap:2px}.event time{padding-top:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <div class="eyebrow"><i class="dot"></i> 计算机网络 · 传输层 · 交互式学习</div>
+  <h1>TCP：把不可靠的 IP，<br><span>变成可靠的字节流</span></h1>
+  <p class="lead">别把 TCP 记成一堆散落的名词。我们从 IP 的局限出发，把连接管理、可靠传输、滑动窗口、流量控制和拥塞控制串成一条完整的逻辑链。中间还有一个可以亲手拖动参数的窗口实验室。</p>
+  <div class="hero-tags"><span class="tag">先建立全景，再拆原理</span><span class="tag">带公式与计算例题</span><span class="tag">滑动窗口实时模拟</span><span class="tag">纯 HTML · 离线可用</span></div>
+ </div>
+</header>
+<nav><div class="wrap nav-inner">
+ <a href="#map">章节地图</a><a href="#handshake">三次握手</a><a href="#window-lab">滑动窗口实验室</a><a href="#reliable">可靠传输</a><a href="#control">流量与拥塞控制</a><a href="#close">连接释放</a><a href="#compare">TCP vs UDP</a><a href="#quiz">自测</a>
+</div></nav>
+<main class="wrap">
+<section id="map">
+ <div class="section-kicker">01 / THE BIG PICTURE</div><h2>先看全貌：TCP 到底在解决什么问题？</h2>
+ <p class="section-intro">IP 负责把数据报尽力送到目标主机，但它不承诺数据一定到达，也不承诺按顺序到达。TCP 在 IP 之上增加一套端到端机制，让应用程序看到的是可靠、有序的字节流。</p>
+ <div class="flow">
+  <div class="node"><b>应用层</b><small>浏览器、文件传输等</small></div><div class="arrow">→</div>
+  <div class="node"><b>TCP</b><small>可靠、有序、面向连接</small></div><div class="arrow">→</div>
+  <div class="node"><b>IP</b><small>尽力而为的数据报</small></div><div class="arrow">→</div>
+ </div>
+ <div class="grid three">
+  <article class="card"><span class="num">核心问题 A</span><h3>数据怎么可靠到达？</h3><p>用序号、确认应答、校验和、超时重传等机制，发现丢失、重复和损坏，并在需要时重传</p></article>
+  <article class="card"><span class="num">核心问题 B</span><h3>双方怎么协调发送？</h3><p>用滑动窗口让多个字节同时在路上，不必每发一个字节就停下来等待确认</p></article>
+  <article class="card"><span class="num">核心问题 C</span><h3>怎么避免把系统压垮？</h3><p>流量控制照顾接收方的缓存能力；拥塞控制照顾网络路径的承载能力</p></article>
+ </div>
+ <div class="callout"><strong>最重要的一句话：</strong>TCP 是面向连接、可靠、有序的<strong>字节流</strong>协议。它不保留应用程序每次 write/send 的消息边界；TCP 段只是传输过程中的切分单位</div>
+ <div class="map">
+  <div class="map-item"><b>连接管理</b><span>三次握手：同步双方初始序号；连接释放：分别关闭两个方向</span></div>
+  <div class="map-item"><b>可靠传输</b><span>序号、ACK、校验和、超时重传、快速重传</span></div>
+  <div class="map-item"><b>滑动窗口</b><span>允许多个字节在途，提高链路利用率</span></div>
+  <div class="map-item"><b>流量控制</b><span>接收窗口 rwnd，避免接收方缓存被灌满</span></div>
+  <div class="map-item"><b>拥塞控制</b><span>拥塞窗口 cwnd，避免网络路径过载</span></div>
+  <div class="map-item"><b>复用与分用</b><span>端口号把数据交给正确的应用进程</span></div>
+ </div>
+</section>
+
+<section id="handshake">
+ <div class="section-kicker">02 / CONNECTION SETUP</div><h2>三次握手：不是打招呼，而是同步双方状态</h2>
+ <p class="section-intro">TCP 是全双工的，两端都可能发送数据。建立连接时，双方需要确认彼此的发送和接收能力，并同步初始序号。</p>
+ <div class="handshake">
+  <svg viewBox="0 0 660 330" role="img" aria-label="TCP 三次握手时序图">
+   <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#55d6d2" stroke-width="1.4"/></marker></defs>
+   <text x="120" y="28" fill="#edf4fa" font-size="16" font-weight="700" text-anchor="middle">客户端</text><text x="535" y="28" fill="#edf4fa" font-size="16" font-weight="700" text-anchor="middle">服务器</text>
+   <path d="M120 42 V300 M535 42 V300" stroke="#54718a" stroke-dasharray="5 6" stroke-width="1.5"/>
+   <path d="M128 78 L525 145" stroke="#55d6d2" stroke-width="2.5" marker-end="url(#arr)"/><text x="325" y="83" fill="#c7ef8a" font-size="14" text-anchor="middle">① SYN，seq = x</text>
+   <path d="M527 174 L130 242" stroke="#77aaff" stroke-width="2.5" marker-end="url(#arr)"/><text x="325" y="184" fill="#a9c8ff" font-size="14" text-anchor="middle">② SYN + ACK，seq = y，ack = x + 1</text>
+   <path d="M128 270 L525 302" stroke="#55d6d2" stroke-width="2.5" marker-end="url(#arr)"/><text x="325" y="270" fill="#c7ef8a" font-size="14" text-anchor="middle">③ ACK，ack = y + 1</text>
+  </svg>
+  <div class="handshake-copy">
+   <div class="card"><h3>为什么是三次？</h3><ol><li>客户端发送 SYN，告诉服务器自己的初始序号 x</li><li>服务器用 SYN + ACK 确认 x，同时告诉客户端自己的初始序号 y</li><li>客户端再确认 y，双方都知道两个方向已经完成同步</li></ol></div>
+   <div class="callout"><strong>SYN 和 FIN 都会消耗一个序号</strong>，所以收到 seq = x 的 SYN 后，确认号是 x + 1，而不是 x</div>
+  </div>
+ </div>
+</section>
+
+<section id="window-lab">
+ <div class="section-kicker">03 / INTERACTIVE LAB</div><h2>滑动窗口实验室：亲手把链路“填满”</h2>
+ <p class="section-intro">这是本页最值得动手的部分。拖动接收窗口、拥塞窗口、RTT 和链路带宽，观察 TCP 当前最多能让多少数据同时在途，以及理论吞吐率如何变化。</p>
+ <div class="lab">
+  <div class="lab-head">
+   <div><span class="pill">可交互模型 · 即时计算</span><h3 style="font-size:24px;margin:10px 0 0">窗口越大，发送效率一定越高吗？</h3><p>关键不是无限增大窗口，而是让在途数据量足以覆盖“带宽 × 往返时延”所要求的容量，也就是带宽时延积（BDP）</p></div>
+   <div class="lab-badge">拖动滑块，实时观察变化</div>
+  </div>
+  <div class="controls">
+   <div class="control"><div class="control-top"><label for="rwnd">接收窗口 rwnd</label><output class="value" id="rwndVal">120 KB</output></div><input id="rwnd" type="range" min="20" max="500" step="10" value="120"><div class="range-meta"><span>20 KB</span><span>500 KB</span></div></div>
+   <div class="control"><div class="control-top"><label for="cwnd">拥塞窗口 cwnd</label><output class="value" id="cwndVal">180 KB</output></div><input id="cwnd" type="range" min="20" max="500" step="10" value="180"><div class="range-meta"><span>20 KB</span><span>500 KB</span></div></div>
+   <div class="control"><div class="control-top"><label for="rtt">往返时延 RTT</label><output class="value" id="rttVal">100 ms</output></div><input id="rtt" type="range" min="20" max="200" step="10" value="100"><div class="range-meta"><span>20 ms</span><span>200 ms</span></div></div>
+   <div class="control"><div class="control-top"><label for="bandwidth">瓶颈链路带宽</label><output class="value" id="bandwidthVal">20 Mbps</output></div><input id="bandwidth" type="range" min="5" max="100" step="5" value="20"><div class="range-meta"><span>5 Mbps</span><span>100 Mbps</span></div></div>
+  </div>
+  <div class="presets">
+   <button class="btn" data-preset="small">窗口不足</button><button class="btn" data-preset="fit">刚好填满链路</button><button class="btn" data-preset="receiver">接收窗口成为瓶颈</button><button class="btn" data-preset="congestion">拥塞窗口成为瓶颈</button><button class="btn primary" id="demoBtn">▶ 自动演示窗口增长</button><button class="btn" id="resetBtn">重置参数</button>
+  </div>
+  <div class="metrics">
+   <div class="metric highlight"><span>理论吞吐率上限</span><strong id="throughput">9.6</strong><small>Mbps</small></div>
+   <div class="metric"><span>理想链路利用率</span><strong id="utilization">48%</strong><small>当前吞吐率 ÷ 链路带宽</small></div>
+   <div class="metric"><span>有效发送窗口</span><strong id="effective">120</strong><small>KB · min(rwnd, cwnd)</small></div>
+   <div class="metric"><span>带宽时延积 BDP</span><strong id="bdp">250</strong><small>KB · 填满链路所需在途数据</small></div>
+  </div>
+  <div class="lab-viz">
+   <div class="viz-card">
+    <div class="viz-title"><span>窗口大小 → 理论吞吐率</span><small>当前参数下的模型曲线</small></div>
+    <svg id="throughputChart" viewBox="0 0 720 270" role="img" aria-label="窗口大小与理论吞吐率关系图">
+     <g id="chartGrid"></g><path id="chartLine" fill="none" stroke="#55d6d2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path><path id="chartArea" fill="rgba(85,214,210,.10)" stroke="none"></path><line id="bdpLine" y1="26" y2="220" stroke="#c7ef8a" stroke-dasharray="5 5" stroke-width="2"></line><circle id="chartPoint" r="7" fill="#c7ef8a" stroke="#0b1421" stroke-width="3"></circle><text id="chartPointText" fill="#c7ef8a" font-size="13" font-weight="700"></text>
+     <text x="360" y="260" fill="#91a8bc" font-size="12" text-anchor="middle">有效窗口大小（KB）</text><text x="15" y="125" fill="#91a8bc" font-size="12" text-anchor="middle" transform="rotate(-90 15 125)">吞吐率（Mbps）</text><text id="bdpLabel" fill="#c7ef8a" font-size="12"></text>
+    </svg>
+    <div class="small-note">曲线先近似线性增长；达到 BDP 后，链路已被填满，继续增大窗口不会再提高这条链路的理论吞吐率</div>
+   </div>
+   <div class="viz-card">
+    <div class="viz-title"><span>数据管道：在途数据占比</span><small>示意图</small></div>
+    <div class="pipe" id="pipe"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="pipe-labels"><span>发送端</span><span>网络路径</span><span>接收端</span></div>
+    <div style="display:flex;justify-content:space-between;margin-top:22px;gap:10px"><span style="color:var(--muted);font-size:13px">当前窗口 / BDP</span><strong id="pipePercent" style="color:var(--lime)">48%</strong></div>
+    <div style="height:9px;background:#263c50;border-radius:99px;overflow:hidden;margin-top:8px"><div id="pipeFill" style="height:100%;width:48%;background:linear-gradient(90deg,#55d6d2,#c7ef8a);border-radius:99px;transition:width .2s"></div></div>
+    <div class="bottleneck" id="bottleneck">当前瓶颈：接收窗口 rwnd。接收端允许的在途数据量更小</div>
+   </div>
+  </div>
+  <div class="explain-grid">
+   <div class="explain"><b>① 有效窗口</b><p>发送方同时在途的数据量，受接收窗口 rwnd 和拥塞窗口 cwnd 两者共同限制</p></div>
+   <div class="explain"><b>② 带宽时延积 BDP</b><p>BDP = 链路带宽 × RTT。它表示一个 RTT 时间内，链路理论上可以“装载”多少数据</p></div>
+   <div class="explain"><b>③ 吞吐率上限</b><p>窗口不足时约为 窗口 ÷ RTT；窗口达到 BDP 后，吞吐率被链路带宽封顶</p></div>
+  </div>
+  <div class="formula" style="margin-top:18px">有效窗口 W = min(rwnd, cwnd)<br>BDP（KB）= 带宽（Mbps） × RTT（ms） ÷ 8<br>理论吞吐率（Mbps）= min［带宽，W（KB） × 8 ÷ RTT（ms）］</div>
+  <p class="lab-note">模型假设：发送端始终有数据可发，ACK 能及时返回，暂不考虑丢包、重传、TCP/IP 首部开销和应用层读取速度。这里展示的是窗口、RTT 与链路带宽之间的理想化关系，不是实际测速结果。真实 TCP 还会受到拥塞控制算法、网络波动、接收端缓存和协议开销影响。</p>
+ </div>
+ <div class="callout"><strong>实验结论：</strong>窗口从 20 KB 增大到 250 KB 时，若 RTT=100 ms、带宽=20 Mbps，理想利用率会从 8% 提升到 100%；超过 250 KB 后，链路带宽已经成为上限，单纯继续增大窗口不会让链路更快</div>
+</section>
+
+<section id="reliable">
+ <div class="section-kicker">04 / RELIABLE DELIVERY</div><h2>可靠传输：序号和 ACK 究竟在数什么？</h2>
+ <p class="section-intro">TCP 的序号不是“第几个报文”，而是字节流中的字节编号。确认号 ACK 表示接收方下一步期望收到的字节序号。</p>
+ <div class="grid two">
+  <article class="card"><span class="num">例题 01</span><h3>从序号算确认号</h3><p>假设一个 TCP 段的序号为 1000，携带 500 字节数据</p><div class="formula">数据范围：1000 ～ 1499<br>累计确认号：1000 + 500 = 1500</div><p>ACK = 1500 的意思是：“前面的字节我都收到了，下一个我想要 1500”</p></article>
+  <article class="card"><span class="num">例题 02</span><h3>后面的段先到了呢？</h3><p>发送方发出 A（1000～1399）和 B（1400～1699），但 B 先到、A 丢失</p><p>接收方不能越过缺口确认后面的连续字节，因此累计 ACK 仍然指向 1000；重复 ACK 可以帮助发送方发现缺失数据</p></article>
+ </div>
+ <div class="timeline">
+  <div class="event"><time>机制 1</time><div><b>校验和 Checksum</b>：检查 TCP 段在传输中是否发生意外差错；它不是加密校验，不能防止恶意篡改</div></div>
+  <div class="event"><time>机制 2</time><div><b>序号 Sequence Number</b>：标识字节在整个字节流中的位置，帮助识别缺口、重复数据和数据顺序</div></div>
+  <div class="event"><time>机制 3</time><div><b>确认 ACK</b>：采用累计确认，告诉发送方接收端已经连续收到哪里</div></div>
+  <div class="event"><time>机制 4</time><div><b>超时重传 RTO</b>：发送数据后，在合理时间内没有收到确认，就重传相关数据</div></div>
+  <div class="event"><time>机制 5</time><div><b>快速重传</b>：经典教材中常用“收到 3 个重复 ACK”作为快速重传触发条件，不必一直等到超时；具体细节会随 TCP 实现和算法变化</div></div>
+ </div>
+</section>
+
+<section id="control">
+ <div class="section-kicker">05 / FLOW & CONGESTION</div><h2>流量控制和拥塞控制：保护的是两个不同对象</h2>
+ <p class="section-intro">两者都可能限制发送速度，但原因完全不同。一个看接收方的缓存还剩多少，另一个看网络路径是否拥堵。</p>
+ <table>
+  <thead><tr><th>比较维度</th><th>流量控制</th><th>拥塞控制</th></tr></thead>
+  <tbody>
+   <tr><td>保护对象</td><td>接收主机</td><td>网络路径中的路由器、链路等</td></tr>
+   <tr><td>核心变量</td><td>接收窗口 rwnd</td><td>拥塞窗口 cwnd</td></tr>
+   <tr><td>解决的问题</td><td>接收方处理不过来，缓存可能被填满</td><td>网络负载过高，排队时延和丢包可能上升</td></tr>
+   <tr><td>直观类比</td><td>仓库告诉供货商：我还剩多少库容</td><td>道路交通系统调节：这条路还能放多少车</td></tr>
+  </tbody>
+ </table>
+ <div class="callout">发送方真正能使用的窗口受到两者共同约束：<strong>发送窗口 ≤ min(rwnd, cwnd)</strong>。实验室里两个滑块取较小值，就是为了让你直观看到这个限制</div>
+ <div class="grid two">
+  <article class="card"><span class="num">拥塞控制 · 阶段 1</span><h3>慢开始 Slow Start</h3><p>名字容易误导：慢开始并不是增长很慢，而是从较小的拥塞窗口起步，经典模型下每经过一个 RTT，cwnd 大致翻倍，呈指数增长，直到达到阈值或出现拥塞信号</p></article>
+  <article class="card"><span class="num">拥塞控制 · 阶段 2</span><h3>拥塞避免 Congestion Avoidance</h3><p>进入拥塞避免阶段后，经典 AIMD 思路下 cwnd 大致线性增长；出现拥塞信号后，发送方会降低拥塞窗口或发送速率</p></article>
+ </div>
+ <p class="small-note">说明：这里讲的是经典教材中的 TCP 拥塞控制直觉。现代系统可能采用不同拥塞控制算法，具体窗口变化规则并不完全相同</p>
+</section>
+
+<section id="close">
+ <div class="section-kicker">06 / CONNECTION TEARDOWN</div><h2>四次挥手：为什么连接关闭通常要四步？</h2>
+ <p class="section-intro">TCP 是全双工连接，两个方向的数据流可以独立结束。A 说“我这边发完了”，不代表 B 也已经发完。</p>
+ <div class="card">
+  <div class="timeline">
+   <div class="event"><time>第 1 步</time><div><b>A → B：FIN</b>，A 请求关闭自己到 B 的发送方向</div></div>
+   <div class="event"><time>第 2 步</time><div><b>B → A：ACK</b>，B 确认收到 A 的关闭请求；此时 B 仍可能继续向 A 发送数据</div></div>
+   <div class="event"><time>第 3 步</time><div><b>B → A：FIN</b>，B 也完成发送后，关闭自己的发送方向</div></div>
+   <div class="event"><time>第 4 步</time><div><b>A → B：ACK</b>，A 确认 B 的关闭请求</div></div>
+  </div>
+  <p class="small-note">FIN 也会消耗一个序号。某些情况下 ACK 与 FIN 可以合并，因此“四次挥手”是经典流程，不代表线上一定出现四个独立报文</p>
+ </div>
+ <div class="callout"><strong>TIME_WAIT 的直觉：</strong>主动关闭的一方需要等待一段时间，确保最后的 ACK 有机会被对方收到，也让网络中延迟的旧报文有机会自然消失</div>
+</section>
+
+<section id="compare">
+ <div class="section-kicker">07 / TCP VS UDP</div><h2>TCP 和 UDP：不是“一个好、一个差”</h2>
+ <p class="section-intro">它们提供不同的运输层服务抽象。应用需要什么，就选择什么；UDP 更轻量，但需要可靠性、顺序或拥塞控制时，应用可能要自己补上。</p>
+ <table>
+  <thead><tr><th>维度</th><th>TCP</th><th>UDP</th></tr></thead>
+  <tbody>
+   <tr><td>连接方式</td><td>面向连接</td><td>无连接</td></tr>
+   <tr><td>数据形式</td><td>可靠、有序的字节流</td><td>数据报，保留报文边界</td></tr>
+   <tr><td>可靠性</td><td>提供确认、重传等机制</td><td>协议本身不保证可靠送达</td></tr>
+   <tr><td>流量控制</td><td>有</td><td>没有 TCP 式内建流量控制</td></tr>
+   <tr><td>拥塞控制</td><td>有拥塞控制机制</td><td>UDP 本身不提供 TCP 式拥塞控制</td></tr>
+   <tr><td>首部长度</td><td>最小 20 字节</td><td>固定 8 字节</td></tr>
+   <tr><td>常见场景</td><td>网页连接、文件传输、远程登录</td><td>DNS 查询、实时媒体、游戏等</td></tr>
+  </tbody>
+ </table>
+ <div class="callout">UDP 不等于“必然更快”。它只是少提供了一些运输层机制；如果应用自己补做可靠传输、拥塞控制和顺序管理，复杂度也会回到应用层</div>
+</section>
+
+<section id="quiz">
+ <div class="section-kicker">08 / CHECK YOURSELF</div><h2>用五道题检查是不是真的理解了</h2>
+ <p class="section-intro">先自己想，再展开答案。重点不是背句子，而是能不能解释机制、算对数值、区分相近概念。</p>
+ <details><summary>1. 一个 TCP 段从序号 2400 开始，携带 600 字节数据，按序全部收到后 ACK 是多少？</summary><p>3000。TCP 序号按字节编号，累计确认号指向下一个期望收到的字节：2400 + 600 = 3000</p></details>
+ <details><summary>2. 为什么收到 SYN，确认号通常是对方初始序号 + 1？</summary><p>因为 SYN 会消耗一个序号。FIN 也会消耗一个序号，即使它们本身不携带应用数据</p></details>
+ <details><summary>3. rwnd 和 cwnd 分别保护谁？</summary><p>rwnd 是接收窗口，主要保护接收主机，避免接收缓存被填满；cwnd 是拥塞窗口，主要约束发送方注入网络的数据量，以缓解网络拥塞</p></details>
+ <details><summary>4. 为什么说 TCP 是字节流，而不是消息协议？</summary><p>TCP 向应用交付连续、有序的字节序列，不保留应用程序每次写入数据时的边界。一次 write 不保证对应一个 TCP 段，也不保证接收方一次 read 就读到完整的一条消息</p></details>
+ <details><summary>5. 如果带宽 20 Mbps、RTT 100 ms，填满链路大约需要多大的在途窗口？</summary><p>BDP = 20 × 100 ÷ 8 = 250 KB。理想情况下，发送窗口达到约 250 KB 才足以填满这条链路；实际还会受其他因素影响</p></details>
+</section>
+</main>
+<footer class="footer"><div class="wrap">TCP 全景复习 · 交互式教学示例<br>本页面为离线单文件 HTML，无需联网或加载第三方库。交互实验采用理想化窗口—带宽—时延模型，用于建立直觉，不替代真实网络测量。</div></footer>
+<script>
+(function(){
+ const ids=["rwnd","cwnd","rtt","bandwidth"];
+ const el={};ids.forEach(function(id){el[id]=document.getElementById(id)});
+ const fmt=function(n,d){return Number(n).toFixed(d===undefined?1:d)};
+ const clamp=function(x,a,b){return Math.max(a,Math.min(b,x))};
+ let timer=null;
+ function values(){
+  const rwnd=Number(el.rwnd.value),cwnd=Number(el.cwnd.value),rtt=Number(el.rtt.value),bw=Number(el.bandwidth.value);
+  const w=Math.min(rwnd,cwnd),bdp=bw*rtt/8,rate=Math.min(bw,w*8/rtt),util=clamp(rate/bw,0,1);
+  return {rwnd:rwnd,cwnd:cwnd,rtt:rtt,bw:bw,w:w,bdp:bdp,rate:rate,util:util};
+ }
+ function renderChart(v){
+  const x0=55,x1=690,y0=220,y1=28,maxW=600,maxRate=v.bw;
+  const X=function(w){return x0+clamp(w,0,maxW)/maxW*(x1-x0)};
+  const Y=function(rate){return y0-clamp(rate,0,maxRate)/maxRate*(y0-y1)};
+  let d="";
+  for(let w=0;w<=maxW;w+=5){const rate=Math.min(v.bw,w*8/v.rtt);d+=(w===0?"M":"L")+X(w).toFixed(1)+" "+Y(rate).toFixed(1)+" ";}
+  document.getElementById("chartLine").setAttribute("d",d);
+  document.getElementById("chartArea").setAttribute("d",d+"L "+X(maxW)+" "+y0+" L "+x0+" "+y0+" Z");
+  const pointX=X(v.w),pointY=Y(v.rate);
+  const point=document.getElementById("chartPoint");point.setAttribute("cx",pointX);point.setAttribute("cy",pointY);
+  const pointText=document.getElementById("chartPointText");pointText.setAttribute("x",clamp(pointX+12,70,610));pointText.setAttribute("y",Math.max(20,pointY-13));pointText.textContent=fmt(v.w,0)+" KB / "+fmt(v.rate,1)+" Mbps";
+  const bdpX=X(v.bdp),line=document.getElementById("bdpLine");line.setAttribute("x1",bdpX);line.setAttribute("x2",bdpX);
+  const label=document.getElementById("bdpLabel");label.setAttribute("x",clamp(bdpX+7,65,615));label.setAttribute("y",42);label.textContent="BDP "+fmt(v.bdp,0)+" KB";
+  const grid=document.getElementById("chartGrid");let g="";
+  for(let i=0;i<=4;i++){const y=y0-(y0-y1)*i/4;g+='<line x1="'+x0+'" y1="'+y+'" x2="'+x1+'" y2="'+y+'" stroke="#294158" stroke-width="1"/><text x="45" y="'+(y+4)+'" fill="#8299ad" font-size="11" text-anchor="end">'+fmt(v.bw*i/4,0)+'</text>';}
+  for(let i=0;i<=6;i++){const x=x0+(x1-x0)*i/6;g+='<line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y0+'" stroke="#20364a" stroke-width="1"/><text x="'+x+'" y="238" fill="#8299ad" font-size="11" text-anchor="middle">'+(maxW*i/6)+'</text>';}
+  grid.innerHTML=g;
+ }
+ function update(){
+  const v=values();
+  document.getElementById("rwndVal").textContent=v.rwnd+" KB";
+  document.getElementById("cwndVal").textContent=v.cwnd+" KB";
+  document.getElementById("rttVal").textContent=v.rtt+" ms";
+  document.getElementById("bandwidthVal").textContent=v.bw+" Mbps";
+  document.getElementById("throughput").textContent=fmt(v.rate,1);
+  document.getElementById("utilization").textContent=Math.round(v.util*100)+"%";
+  document.getElementById("effective").textContent=fmt(v.w,0);
+  document.getElementById("bdp").textContent=fmt(v.bdp,0);
+  const fill=clamp(v.w/v.bdp,0,1)*100;
+  document.getElementById("pipePercent").textContent=Math.round(fill)+"%";
+  document.getElementById("pipeFill").style.width=fill+"%";
+  const blocks=document.querySelectorAll("#pipe span"),count=Math.round(fill/100*blocks.length);
+  blocks.forEach(function(b,i){b.classList.toggle("filled",i<count)});
+  let bottleneck;
+  if(v.rwnd<v.cwnd){bottleneck="当前瓶颈：接收窗口 rwnd。接收端允许的在途数据量更小";}
+  else if(v.cwnd<v.rwnd){bottleneck="当前瓶颈：拥塞窗口 cwnd。拥塞控制允许的在途数据量更小";}
+  else{bottleneck="当前瓶颈：rwnd 与 cwnd 相同，两者共同限定有效发送窗口";}
+  if(v.w>=v.bdp){bottleneck+="；窗口已达到或超过 BDP，链路带宽成为吞吐率上限";}
+  else{bottleneck+="；窗口尚未达到 BDP，增加有效窗口仍可能提高链路利用率";}
+  document.getElementById("bottleneck").textContent=bottleneck;
+  renderChart(v);
+ }
+ ids.forEach(function(id){el[id].addEventListener("input",update)});
+ document.querySelectorAll("[data-preset]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+   stopDemo();
+   const p=btn.getAttribute("data-preset"),v=values();
+   if(p==="small"){el.rwnd.value=40;el.cwnd.value=40;}
+   if(p==="fit"){const target=Math.round(clamp(v.bdp,20,500)/10)*10;el.rwnd.value=target;el.cwnd.value=target;}
+   if(p==="receiver"){el.rwnd.value=80;el.cwnd.value=400;}
+   if(p==="congestion"){el.rwnd.value=400;el.cwnd.value=80;}
+   update();
+  });
+ });
+ function stopDemo(){if(timer){clearInterval(timer);timer=null;}document.getElementById("demoBtn").textContent="▶ 自动演示窗口增长";}
+ document.getElementById("demoBtn").addEventListener("click",function(){
+  if(timer){stopDemo();return;}
+  const v=values(),target=Math.round(clamp(v.bdp,20,500)/10)*10;
+  el.rwnd.value=20;el.cwnd.value=20;update();
+  let current=20;document.getElementById("demoBtn").textContent="Ⅱ 暂停演示";
+  timer=setInterval(function(){current+=10;if(current>=target){current=target;el.rwnd.value=current;el.cwnd.value=current;update();stopDemo();return;}el.rwnd.value=current;el.cwnd.value=current;update();},90);
+ });
+ document.getElementById("resetBtn").addEventListener("click",function(){
+  stopDemo();el.rwnd.value=120;el.cwnd.value=180;el.rtt.value=100;el.bandwidth.value=20;update();
+ });
+ update();
+})();
+</script>
+</body>
+</html>
