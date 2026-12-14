@@ -24,7 +24,7 @@ chapter-wide-review/
 │   ├── review-framework.md
 │   └── exam-eve-mode.md
 └── examples/
-    └── tcp-review.md
+    └── tcp-review.html
 ```
 
 ## 核心教学流程
