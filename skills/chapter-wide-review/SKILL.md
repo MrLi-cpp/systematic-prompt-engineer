@@ -1,6 +1,6 @@
 ---
 name: chapter-wide-review
-description: Use when a learner asks for a comprehensive, panoramic, systematic, or exam-oriented review of a chapter, unit, topic, or course section. Builds a connected mental model, teaches concepts from intuition to mechanism, organizes formulas and examples, diagnoses understanding, and adapts to time constraints.
+description: Use when a learner asks for a comprehensive, panoramic, systematic, or exam-oriented review of a chapter, unit, topic, or course section. Builds a connected mental model, teaches concepts from intuition to mechanism, organizes formulas and examples, diagnoses understanding, adapts to time constraints, and creates interactive HTML visualizations when requested or pedagogically useful.
 ---
 
 # Chapter-Wide Review
