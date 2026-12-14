@@ -79,3 +79,34 @@ Classify mistakes before reteaching:
 - **Integration gap:** isolated concepts are understood but their relationship is not.
 
 Fix the underlying category rather than simply repeating the original explanation.
+
+
+## 7. Interactive visualization design
+
+Use an interactive artifact when the learner can gain insight by changing an input and observing a system response.
+
+| Design element | Requirement |
+|---|---|
+| Learning question | State exactly what the learner is trying to discover |
+| Model | Define variables, formulas, units, assumptions, and boundaries before coding |
+| Controls | Expose the parameters that materially change the result |
+| Live metrics | Show the key derived values and their units |
+| Visual response | Use a chart, state diagram, timeline, or animated schematic that updates from the model |
+| Scenarios | Provide useful presets and a reset button |
+| Interpretation | Explain why the output changed and what cannot be inferred |
+| Delivery | Prefer a self-contained, responsive HTML file for interactive chapter examples |
+
+### TCP sliding-window model
+
+For an idealized continuously backlogged sender with timely ACKs and no loss:
+
+- Effective in-flight data: (W = \min(rwnd, cwnd)).
+- Bandwidth-delay product: (BDP = C \times RTT).
+- Throughput upper bound: (T = \min(C, W/RTT)).
+- Link utilization: (U = \min(1, W/BDP)).
+
+Use consistent units. For example, with C in Mbps and RTT in milliseconds:
+- BDP in decimal KB = C × RTT / 8.
+- Throughput in Mbps = min(C, W_KB × 8 / RTT_ms).
+
+The teaching model should make the saturation point visible: throughput rises as the effective window approaches BDP, then plateaus at the bottleneck link bandwidth. Explicitly disclose that real TCP performance also depends on packet loss, ACK dynamics, protocol overhead, receiver application behavior, and the congestion-control algorithm.
